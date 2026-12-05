@@ -36,6 +36,7 @@ class Asset(Strict):
     tag: str
     asset_type: str
     site: str
+    unit: str
     area: str | None = None
     criticality: str | None = None
     aliases: list[str] = Field(default_factory=list)
@@ -44,11 +45,14 @@ class Asset(Strict):
 class Alarm(Strict):
     alarm_id: str
     asset_id: str
-    alarm_type: str
+    alarm_name: str
     severity: Severity
     state: AlarmState
-    raised_at: AwareDatetime
-    cleared_at: AwareDatetime | None = None
+    start_time: AwareDatetime
+    acknowledged_time: AwareDatetime | None = None
+    end_time: AwareDatetime | None = None
+    site: str
+    unit: str
     message: str
 
 

@@ -12,10 +12,12 @@ def make_alarm(**overrides):
     data = {
         "alarm_id": "AL-1",
         "asset_id": "BFP-101",
-        "alarm_type": "SUCTION_PRESSURE_LOW",
+        "alarm_name": "Suction Pressure Low",
         "severity": "high",
         "state": "active",
-        "raised_at": NOW,
+        "start_time": NOW,
+        "site": "EastRefinery",
+        "unit": "Unit 2",
         "message": "Suction pressure low",
     }
     data.update(overrides)
