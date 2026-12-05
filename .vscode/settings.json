@@ -1,3 +1,11 @@
 {
-    "python.terminal.useEnvFile": true
+    "python.terminal.useEnvFile": true,
+
+     "python.analysis.extraPaths": [
+        "./",
+        "./apps/alarm-api",
+        "./apps/backend",
+        "./mcp-servers/alarm-management"
+    ]
 }
+
