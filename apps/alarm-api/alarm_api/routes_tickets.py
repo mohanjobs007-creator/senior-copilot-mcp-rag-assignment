@@ -3,20 +3,15 @@ from typing import Annotated, Literal
 from fastapi import (
     APIRouter,
     Depends,
+    Header,
     HTTPException,
     Query,
     Request,
 )
 from pydantic import BaseModel
 
-from alarm_api.auth import require_auth
-from alarm_api.ticket_store import TicketStore
-from domain.models import Ticket, TicketStatus
-
-
-from fastapi import Header
-
 from alarm_api.approval import validate_approval
+from alarm_api.auth import require_auth
 from alarm_api.ticket_store import (
     IdempotencyConflict,
     TicketNotFound,
@@ -26,6 +21,7 @@ from alarm_api.ticket_write_models import (
     CreateTicketRequest,
     UpdateTicketRequest,
 )
+from domain.models import Ticket, TicketStatus
 
 router = APIRouter(dependencies=[Depends(require_auth)])
 

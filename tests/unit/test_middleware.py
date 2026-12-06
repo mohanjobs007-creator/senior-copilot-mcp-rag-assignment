@@ -1,12 +1,13 @@
 import logging
 
 import pytest
+from alarm_api.main import create_app
 from fastapi.testclient import TestClient
 
-from alarm_api.main import create_app
+TEST_TOKEN = "demo-token"  # noqa: S105
 
 HEADERS = {
-    "Authorization": "Bearer demo-token",
+    "Authorization": f"Bearer {TEST_TOKEN}",
     "trace_id": "trace-test-001",
     "x-client-id": "test-client",
     "x-metadata-tag": "unit-test",
@@ -15,7 +16,7 @@ HEADERS = {
 
 @pytest.fixture
 def client():
-    app = create_app(alarm_api_token="demo-token")
+    app = create_app(alarm_api_token=TEST_TOKEN)
 
     with TestClient(app) as test_client:
         yield test_client

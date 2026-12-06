@@ -6,6 +6,7 @@ from alarm_api.decision_analytics import (
     recommend_actions,
 )
 from alarm_api.seed import build_seed
+
 from domain.models import AlarmState, Severity
 
 NOW = datetime(2026, 12, 5, tzinfo=UTC)

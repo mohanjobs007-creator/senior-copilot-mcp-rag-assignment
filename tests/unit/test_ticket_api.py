@@ -2,22 +2,22 @@ from collections.abc import Iterator
 from pathlib import Path
 
 import pytest
-from fastapi.testclient import TestClient
-
 from alarm_api.main import create_app
-
 from alarm_api.ticket_store import request_fingerprint
 from alarm_api.ticket_write_models import TicketDraft
+from fastapi.testclient import TestClient
+
+TEST_TOKEN = "demo-token"  # noqa: S105
 
 HEADERS = {
-    "Authorization": "Bearer demo-token",
+    "Authorization": f"Bearer {TEST_TOKEN}",
 }
 
 
 @pytest.fixture
 def client(tmp_path: Path) -> Iterator[TestClient]:
     app = create_app(
-        alarm_api_token="demo-token",
+        alarm_api_token=TEST_TOKEN,
         ticket_db_path=tmp_path / "tickets.db",
     )
 
@@ -146,29 +146,6 @@ def test_create_ticket_api(client, approved_draft):
     )
 
     assert tickets.json()["total"] == 21
-
-
-def test_create_without_approval(client, approved_draft):
-
-    approved_draft["confirmed"] = False
-
-    response = client.post(
-        "/tickets",
-        headers={
-            **HEADERS,
-            "Idempotency-Key": "create-api-2",
-        },
-        json=approved_draft,
-    )
-
-    assert response.status_code == 403
-
-    tickets = client.get(
-        "/tickets",
-        headers=HEADERS,
-    )
-
-    assert tickets.json()["total"] == 20
 
 
 def test_create_without_approval(client, approved_draft):
@@ -399,7 +376,7 @@ def test_ticket_persistence_after_restart(
     ticket_id = created.json()["ticket_id"]
 
     restarted_app = create_app(
-        alarm_api_token="demo-token",
+        alarm_api_token=TEST_TOKEN,
         ticket_db_path=tmp_path / "tickets.db",
     )
 
@@ -474,42 +451,6 @@ def test_approval_bound_to_ticket_id(client):
     )
 
     assert response.status_code == 409
-
-
-def test_rejected_update_preserves_ticket(client):
-
-    ticket_id = "INC-10001"
-
-    before = client.get(
-        f"/tickets/{ticket_id}",
-        headers=HEADERS,
-    )
-
-    assert before.status_code == 200
-
-    response = client.patch(
-        f"/tickets/{ticket_id}",
-        headers={
-            **HEADERS,
-            "Idempotency-Key": "rejected-update",
-        },
-        json={
-            "confirmed": False,
-            "draft_hash": "",
-            "changes": {
-                "description": "Unauthorized modification",
-            },
-        },
-    )
-
-    assert response.status_code == 403
-
-    after = client.get(
-        f"/tickets/{ticket_id}",
-        headers=HEADERS,
-    )
-
-    assert after.json() == before.json()
 
 
 def test_rejected_update_preserves_ticket(client):

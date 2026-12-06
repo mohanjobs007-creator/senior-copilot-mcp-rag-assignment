@@ -1,8 +1,8 @@
 from datetime import UTC, datetime, timedelta
 
 import pytest
-
 from alarm_api.calculations import execute_calculation
+
 from domain.models import Alarm, AlarmState, Severity
 
 NOW = datetime(2026, 6, 1, tzinfo=UTC)

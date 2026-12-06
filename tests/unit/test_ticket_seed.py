@@ -1,5 +1,6 @@
 from alarm_api.seed import REFERENCE_TIME, build_seed
 from alarm_api.ticket_seed import build_ticket_seed
+
 from domain.models import TicketStatus
 
 

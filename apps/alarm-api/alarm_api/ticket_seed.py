@@ -11,7 +11,9 @@ RESOLUTION_NOTES = {
     "High Vibration": "Inspection identified possible bearing wear; maintenance reviewed it.",
     "Motor Overcurrent": "Investigation identified an abnormal motor load.",
     "Motor Temperature High": "Maintenance identified restricted cooling airflow.",
-    "Feedwater Valve Position Deviation": "Inspection identified valve position feedback deviation.",
+    "Feedwater Valve Position Deviation": (
+        "Inspection identified valve position feedback deviation."
+    ),
     "Cooling Pressure Low": "Investigation identified a cooling pressure deviation.",
     "Flow Deviation": "Investigation identified an inconsistent flow measurement.",
 }

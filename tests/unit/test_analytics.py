@@ -1,15 +1,13 @@
 from datetime import UTC, datetime, timedelta
 
 import pytest
-
-from alarm_api.analytics import calculate_kpis, summarize_alarms
-from domain.models import Alarm, AlarmState, Severity
-
 from alarm_api.analytics import (
     calculate_kpis,
     calculate_trends,
     summarize_alarms,
 )
+
+from domain.models import Alarm, AlarmState, Severity
 
 NOW = datetime(2026, 6, 1, tzinfo=UTC)
 

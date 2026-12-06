@@ -3,10 +3,9 @@
 import random
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
+from typing import Literal
 
 from domain.models import Alarm, AlarmState, Asset, Severity
-
-from typing import Literal
 
 DATA_START = datetime(2026, 5, 1, tzinfo=UTC)
 REFERENCE_TIME = datetime(2026, 12, 5, tzinfo=UTC)

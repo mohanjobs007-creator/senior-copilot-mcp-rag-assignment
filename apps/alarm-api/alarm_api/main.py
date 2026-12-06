@@ -3,12 +3,12 @@ from pathlib import Path
 
 from fastapi import FastAPI
 
+from alarm_api.middleware import register_trace_middleware
 from alarm_api.routes_alarms import router
 from alarm_api.routes_tickets import router as ticket_router
 from alarm_api.seed import build_seed
 from alarm_api.ticket_seed import build_ticket_seed
 from alarm_api.ticket_store import TicketStore
-from alarm_api.middleware import register_trace_middleware
 
 
 def create_app(

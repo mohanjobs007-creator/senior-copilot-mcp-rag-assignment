@@ -1,35 +1,36 @@
-from typing import Annotated
-
-from fastapi import APIRouter, Depends, Query, Request
-from pydantic import BaseModel
-
-from alarm_api.auth import require_auth
-from domain.models import Asset
-
 from typing import Annotated, Literal
+from uuid import uuid4
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from pydantic import AwareDatetime, BaseModel
-
-from alarm_api.auth import require_auth
-from domain.models import Alarm, AlarmState, Asset, Severity
-
-from alarm_api.event_analytics import (
-    correlate_alarms,
-    detect_floods,
-)
 
 from alarm_api.analytics import (
     calculate_trends,
     summarize_alarms,
 )
-
+from alarm_api.auth import require_auth
+from alarm_api.calculations import (
+    KPI_DEFINITIONS,
+    CalculationType,
+    execute_calculation,
+)
+from alarm_api.decision_analytics import (
+    PriorityResult,
+    RecommendationResult,
+    priority_score,
+    rationalization_candidates,
+    recommend_actions,
+)
+from alarm_api.event_analytics import (
+    correlate_alarms,
+    detect_floods,
+)
 from alarm_api.schemas import (
     AnalyticsFilters,
-    SummaryRequest,
-    SummaryResponse,
-    TrendsRequest,
-    TrendsResponse,
+    CalculationExecuteRequest,
+    CalculationExecuteResponse,
+    CalculationGenerateRequest,
+    CalculationGenerateResponse,
     CorrelationRequest,
     CorrelationResponse,
     FloodRequest,
@@ -38,29 +39,13 @@ from alarm_api.schemas import (
     RationalizationRequest,
     RationalizationResponse,
     RecommendationRequest,
-    CalculationGenerateRequest,
-    CalculationGenerateResponse,
-    CalculationExecuteRequest,
-    CalculationExecuteResponse,
+    SummaryRequest,
+    SummaryResponse,
     TimeRange,
+    TrendsRequest,
+    TrendsResponse,
 )
-
-
-from alarm_api.decision_analytics import (
-    PriorityResult,
-    RecommendationResult,
-    priority_score,
-    rationalization_candidates,
-    recommend_actions,
-)
-
-from uuid import uuid4
-
-from alarm_api.calculations import (
-    KPI_DEFINITIONS,
-    CalculationType,
-    execute_calculation,
-)
+from domain.models import Alarm, AlarmState, Asset, Severity
 
 router = APIRouter(dependencies=[Depends(require_auth)])
 
@@ -524,42 +509,4 @@ def get_kpi_definitions() -> dict[str, dict[CalculationType, dict[str, str]]]:
     return {"definitions": KPI_DEFINITIONS}
 
 
-@router.post(
-    "/alarms/summary",
-    response_model=SummaryResponse,
-)
-def alarm_summary(
-    body: SummaryRequest,
-    request: Request,
-) -> SummaryResponse:
 
-    seed_data = request.app.state.seed_data
-
-    alarms = filter_analytics_alarms(
-        seed_data.alarms,
-        body,
-    )
-
-    if body.alarm_types:
-        alarms = [alarm for alarm in alarms if alarm.alarm_type in body.alarm_types]
-
-    asset_names = {asset.asset_id: asset.name for asset in seed_data.assets}
-
-    try:
-        results = summarize_alarms(
-            alarms,
-            group_by=body.group_by,
-            kpis=body.kpis,
-            asset_names=asset_names,
-            as_of=body.time_range.end_time,
-        )
-    except ValueError as exc:
-        raise HTTPException(
-            status_code=422,
-            detail=str(exc),
-        ) from exc
-
-    return SummaryResponse(
-        total=len(alarms),
-        data=results,
-    )

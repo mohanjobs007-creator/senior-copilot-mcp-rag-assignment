@@ -1,14 +1,9 @@
 from collections import Counter, defaultdict
+from datetime import UTC, date, datetime, timedelta
 from typing import TypedDict
 
-from domain.models import Alarm, Severity
-
-
-from datetime import UTC, date, datetime, timedelta
-
 from alarm_api.calculations import suppression_candidate_rate
-
-from datetime import datetime
+from domain.models import Alarm, Severity
 
 MetricValue = int | float | None
 

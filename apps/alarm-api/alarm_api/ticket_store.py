@@ -1,20 +1,17 @@
-import sqlite3
-from contextlib import closing
-from pathlib import Path
-
-from domain.models import Ticket
-from domain.models import Ticket, TicketStatus
-
 import hashlib
 import json
+import sqlite3
 from collections.abc import Callable
+from contextlib import closing
 from datetime import UTC, datetime
+from pathlib import Path
 from uuid import uuid4
 
 from alarm_api.ticket_write_models import (
     TicketChanges,
     TicketDraft,
 )
+from domain.models import Ticket, TicketStatus
 
 
 class IdempotencyConflict(ValueError):

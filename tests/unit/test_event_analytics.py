@@ -4,6 +4,7 @@ from alarm_api.event_analytics import (
     correlate_alarms,
     detect_floods,
 )
+
 from domain.models import Alarm, AlarmState, Severity
 
 NOW = datetime(2026, 6, 10, tzinfo=UTC)

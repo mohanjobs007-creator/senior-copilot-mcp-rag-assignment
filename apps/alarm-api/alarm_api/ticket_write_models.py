@@ -2,7 +2,6 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, StrictBool
 
-
 Priority = Literal["P1", "P2", "P3", "P4"]
 
 

@@ -9,16 +9,12 @@ from pydantic import (
 )
 
 from alarm_api.analytics import SummaryRow, TrendRow
-from domain.models import Severity
-
-from alarm_api.event_analytics import CorrelationRow, FloodWindow
-
+from alarm_api.calculations import CalculationType
 from alarm_api.decision_analytics import (
     RationalizationRow,
 )
-
-
-from alarm_api.calculations import CalculationType
+from alarm_api.event_analytics import CorrelationRow, FloodWindow
+from domain.models import Severity
 
 
 class TimeRange(BaseModel):

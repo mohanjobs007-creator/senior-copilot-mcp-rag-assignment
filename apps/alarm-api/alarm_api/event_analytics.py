@@ -4,7 +4,6 @@ from typing import TypedDict
 
 from domain.models import Alarm, Severity
 
-
 SEVERITY_RANK = {
     Severity.LOW: 1,
     Severity.MEDIUM: 2,

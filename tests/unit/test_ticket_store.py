@@ -1,22 +1,20 @@
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import pytest
-
 from alarm_api.seed import build_seed
 from alarm_api.ticket_seed import build_ticket_seed
-from alarm_api.ticket_store import TicketStore
-from domain.models import TicketStatus
-
-from concurrent.futures import ThreadPoolExecutor
-
 from alarm_api.ticket_store import (
     IdempotencyConflict,
     TicketNotFound,
+    TicketStore,
 )
 from alarm_api.ticket_write_models import (
     TicketChanges,
     TicketDraft,
 )
+
+from domain.models import TicketStatus
 
 
 @pytest.fixture

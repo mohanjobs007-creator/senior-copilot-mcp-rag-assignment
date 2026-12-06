@@ -5,6 +5,7 @@ from alarm_api.seed import (
     REFERENCE_TIME,
     build_seed,
 )
+
 from domain.models import AlarmState, Severity
 
 
