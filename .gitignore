@@ -10,3 +10,4 @@ htmlcov/
 .chroma/
 *.db
 .DS_Store
+data/tickets.db*
