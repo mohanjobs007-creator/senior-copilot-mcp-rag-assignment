@@ -61,7 +61,7 @@ class Ticket(Strict):
     ticket_id: str
     short_description: str
     description: str = ""
-    priority: str
+    priority: Literal["P1", "P2", "P3", "P4"]
     status: TicketStatus
     asset_id: str
     site: str

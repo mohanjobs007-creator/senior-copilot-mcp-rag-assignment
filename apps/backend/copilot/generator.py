@@ -52,6 +52,11 @@ INCIDENT DRAFT REQUIREMENTS:
 - Report missing information instead of inventing it.
 - Do not claim that a ticket has been created.
 - Ticket creation requires explicit user confirmation.
+- The draft priority must be exactly one of:
+  P1, P2, P3, P4.
+- Do not use Critical, High, Medium or Low as ticket priority.
+- Do not append descriptive text to the priority value.
+- Ticket priority is proposed and subject to human review.
 """
 )
 
