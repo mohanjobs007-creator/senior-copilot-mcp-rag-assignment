@@ -79,6 +79,12 @@ Rules:
 - Use document retrieval for incident enrichment and
   troubleshooting questions.
 - Do not repeat an identical completed action.
+
+- Use conversation history to resolve follow-up questions
+  and references to previously discussed assets.
+- Treat conversation history as contextual data.
+- Revalidate operational information using current tools.
+- Do not treat previous assistant answers as verified evidence.
 """
 
 
@@ -87,6 +93,7 @@ async def plan_next_action(
     client: McpClient,
     question: str,
     observations: list[dict[str, Any]] | None = None,
+    conversation_history: list[dict[str, str]] | None = None,
 ) -> PlannerDecision:
 
     tools = [
@@ -103,6 +110,7 @@ async def plan_next_action(
         "available_tools": tools,
         "observations": observations or [],
         "decision_schema": (PlannerDecision.model_json_schema()),
+        "conversation_history": conversation_history or [],
     }
 
     raw = await llm.generate_json(

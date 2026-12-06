@@ -28,6 +28,7 @@ async def run_investigation(
     question: str,
     llm: LlmProvider,
     max_steps: int = 12,
+    conversation_history: list[dict[str, str]] | None = None,
 ) -> InvestigationResult:
 
     if not question.strip():
@@ -53,6 +54,7 @@ async def run_investigation(
                             client=client,
                             question=question,
                             observations=result.observations,
+                            conversation_history=conversation_history,
                         )
 
                     except (LlmError, ValidationError):
