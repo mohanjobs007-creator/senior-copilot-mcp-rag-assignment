@@ -18,6 +18,11 @@ from alarm_mcp.tools_analytics import (
     get_alarm_trends,
     get_operator_recommendations,
 )
+from alarm_mcp.tools_tickets import (
+    get_ticket_details,
+    search_historical_tickets,
+    search_open_tickets,
+)
 
 
 class ServerStatus(BaseModel):
@@ -63,6 +68,11 @@ def create_server() -> FastMCP:
     mcp.add_tool(get_alarm_flood_analysis)
     mcp.add_tool(get_alarm_priority_score)
     mcp.add_tool(get_operator_recommendations)
+    mcp.add_tool(search_historical_tickets)
+    mcp.add_tool(search_historical_tickets)
+    mcp.add_tool(search_open_tickets)
+    mcp.add_tool(get_ticket_details)
+
     return mcp
 
 
