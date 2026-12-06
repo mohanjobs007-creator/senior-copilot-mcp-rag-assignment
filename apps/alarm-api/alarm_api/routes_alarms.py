@@ -507,6 +507,3 @@ def run_calculation(
 @router.get("/analytics/kpi-definitions")
 def get_kpi_definitions() -> dict[str, dict[CalculationType, dict[str, str]]]:
     return {"definitions": KPI_DEFINITIONS}
-
-
-
