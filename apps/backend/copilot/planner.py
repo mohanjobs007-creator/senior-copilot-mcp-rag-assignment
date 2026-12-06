@@ -22,6 +22,8 @@ class PlannerDecision(BaseModel):
     tool_name: str | None = None
     arguments: dict[str, Any] = Field(default_factory=dict)
     retrieval_query: str | None = None
+    retrieval_asset_id: str | None = None
+    retrieval_site: str | None = None
     clarification: str | None = None
 
 
@@ -67,6 +69,16 @@ Rules:
   guidance or procedures are requested.
 - Return only a JSON object matching the supplied
   decision schema.
+
+- When retrieving documents, provide retrieval_asset_id
+  and retrieval_site if established by previous evidence.
+- Do not invent retrieval metadata.
+- For highest-priority alarm questions, retrieve all
+  relevant active alarm pages and compare priority scores.
+- Do not claim a complete ranking if relevant data is missing.
+- Use document retrieval for incident enrichment and
+  troubleshooting questions.
+- Do not repeat an identical completed action.
 """
 
 
