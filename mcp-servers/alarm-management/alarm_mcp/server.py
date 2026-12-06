@@ -4,6 +4,13 @@ from typing import Annotated, Literal
 from mcp.server.fastmcp import FastMCP
 from pydantic import BaseModel, Field
 
+from alarm_mcp.tools_alarms import (
+    get_alarm_details,
+    get_alarms,
+    get_asset_metadata,
+    search_assets,
+)
+
 
 class ServerStatus(BaseModel):
     server: str
@@ -37,6 +44,11 @@ def create_server() -> FastMCP:
             status="ok",
             client_name=client_name,
         )
+
+    mcp.add_tool(search_assets)
+    mcp.add_tool(get_asset_metadata)
+    mcp.add_tool(get_alarms)
+    mcp.add_tool(get_alarm_details)
 
     return mcp
 
