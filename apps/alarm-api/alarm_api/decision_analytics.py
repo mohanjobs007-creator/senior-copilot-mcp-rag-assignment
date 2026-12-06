@@ -1,6 +1,7 @@
 from collections import defaultdict
 from datetime import datetime, timedelta
-from typing import TypedDict
+
+from typing_extensions import TypedDict
 
 from domain.models import Alarm, AlarmState, Asset, Severity
 

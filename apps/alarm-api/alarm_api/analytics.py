@@ -1,6 +1,7 @@
 from collections import Counter, defaultdict
 from datetime import UTC, date, datetime, timedelta
-from typing import TypedDict
+
+from typing_extensions import TypedDict
 
 from alarm_api.calculations import suppression_candidate_rate
 from domain.models import Alarm, Severity
