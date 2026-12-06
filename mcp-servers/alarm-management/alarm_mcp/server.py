@@ -18,6 +18,7 @@ from alarm_mcp.tools_analytics import (
     get_alarm_trends,
     get_operator_recommendations,
 )
+from alarm_mcp.tools_ticket_writes import create_ticket
 from alarm_mcp.tools_tickets import (
     get_ticket_details,
     search_historical_tickets,
@@ -72,7 +73,7 @@ def create_server() -> FastMCP:
     mcp.add_tool(search_historical_tickets)
     mcp.add_tool(search_open_tickets)
     mcp.add_tool(get_ticket_details)
-
+    mcp.add_tool(create_ticket)
     return mcp
 
 
