@@ -376,3 +376,173 @@ def test_invalid_alarm_reference(client, approved_draft):
     tickets = client.get("/tickets", headers=HEADERS)
 
     assert tickets.json()["total"] == 20
+
+
+def test_ticket_persistence_after_restart(
+    client,
+    approved_draft,
+    tmp_path,
+):
+    headers = {
+        **HEADERS,
+        "Idempotency-Key": "restart-create-1",
+    }
+
+    created = client.post(
+        "/tickets",
+        headers=headers,
+        json=approved_draft,
+    )
+
+    assert created.status_code == 201
+
+    ticket_id = created.json()["ticket_id"]
+
+    restarted_app = create_app(
+        alarm_api_token="demo-token",
+        ticket_db_path=tmp_path / "tickets.db",
+    )
+
+    with TestClient(restarted_app) as restarted_client:
+        response = restarted_client.get(
+            f"/tickets/{ticket_id}",
+            headers=HEADERS,
+        )
+
+        assert response.status_code == 200
+        assert response.json() == created.json()
+
+        replay = restarted_client.post(
+            "/tickets",
+            headers=headers,
+            json=approved_draft,
+        )
+
+        assert replay.status_code == 201
+        assert replay.json() == created.json()
+
+        tickets = restarted_client.get(
+            "/tickets",
+            headers=HEADERS,
+        )
+
+        assert tickets.json()["total"] == 21
+
+
+def test_unauthorized_ticket_creation(
+    client,
+    approved_draft,
+):
+    response = client.post(
+        "/tickets",
+        headers={
+            "Idempotency-Key": "unauthorized-create",
+        },
+        json=approved_draft,
+    )
+
+    assert response.status_code == 401
+
+    tickets = client.get(
+        "/tickets",
+        headers=HEADERS,
+    )
+
+    assert tickets.json()["total"] == 20
+
+
+def test_approval_bound_to_ticket_id(client):
+
+    changes = {"priority": "P1"}
+
+    approved_hash = request_fingerprint(
+        "update_ticket:INC-10001",
+        changes,
+    )
+
+    response = client.patch(
+        "/tickets/INC-10002",
+        headers={
+            **HEADERS,
+            "Idempotency-Key": "wrong-ticket-update",
+        },
+        json={
+            "confirmed": True,
+            "draft_hash": approved_hash,
+            "changes": changes,
+        },
+    )
+
+    assert response.status_code == 409
+
+
+def test_rejected_update_preserves_ticket(client):
+
+    ticket_id = "INC-10001"
+
+    before = client.get(
+        f"/tickets/{ticket_id}",
+        headers=HEADERS,
+    )
+
+    assert before.status_code == 200
+
+    response = client.patch(
+        f"/tickets/{ticket_id}",
+        headers={
+            **HEADERS,
+            "Idempotency-Key": "rejected-update",
+        },
+        json={
+            "confirmed": False,
+            "draft_hash": "",
+            "changes": {
+                "description": "Unauthorized modification",
+            },
+        },
+    )
+
+    assert response.status_code == 403
+
+    after = client.get(
+        f"/tickets/{ticket_id}",
+        headers=HEADERS,
+    )
+
+    assert after.json() == before.json()
+
+
+def test_rejected_update_preserves_ticket(client):
+
+    ticket_id = "INC-10001"
+
+    before = client.get(
+        f"/tickets/{ticket_id}",
+        headers=HEADERS,
+    )
+
+    assert before.status_code == 200
+
+    response = client.patch(
+        f"/tickets/{ticket_id}",
+        headers={
+            **HEADERS,
+            "Idempotency-Key": "rejected-update",
+        },
+        json={
+            "confirmed": False,
+            "draft_hash": "",
+            "changes": {
+                "description": "Unauthorized modification",
+            },
+        },
+    )
+
+    assert response.status_code == 403
+
+    after = client.get(
+        f"/tickets/{ticket_id}",
+        headers=HEADERS,
+    )
+
+    assert after.json() == before.json()

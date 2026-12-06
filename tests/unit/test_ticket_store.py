@@ -7,6 +7,8 @@ from alarm_api.ticket_seed import build_ticket_seed
 from alarm_api.ticket_store import TicketStore
 from domain.models import TicketStatus
 
+from concurrent.futures import ThreadPoolExecutor
+
 from alarm_api.ticket_store import (
     IdempotencyConflict,
     TicketNotFound,
@@ -233,3 +235,57 @@ def test_idempotency_survives_restart(store, draft):
 
     assert first == second
     assert len(restarted_store.list_tickets()) == 21
+
+
+def test_concurrent_ticket_creation(
+    store: TicketStore,
+    draft: TicketDraft,
+) -> None:
+
+    def create() -> str:
+        ticket = store.create_ticket(
+            draft,
+            idempotency_key="concurrent-create-1",
+        )
+        return ticket.ticket_id
+
+    with ThreadPoolExecutor(max_workers=4) as executor:
+        futures = [executor.submit(create) for _ in range(4)]
+
+        ticket_ids = [future.result() for future in futures]
+
+    assert len(set(ticket_ids)) == 1
+    assert len(store.list_tickets()) == 21
+
+
+def test_replay_returns_original_response(
+    store: TicketStore,
+) -> None:
+
+    ticket_id = "INC-10001"
+
+    first = store.update_ticket(
+        ticket_id,
+        TicketChanges(priority="P1"),
+        idempotency_key="original-update",
+    )
+
+    store.update_ticket(
+        ticket_id,
+        TicketChanges(priority="P2"),
+        idempotency_key="second-update",
+    )
+
+    replay = store.update_ticket(
+        ticket_id,
+        TicketChanges(priority="P1"),
+        idempotency_key="original-update",
+    )
+
+    assert replay == first
+    assert replay.priority == "P1"
+
+    current = store.get_ticket(ticket_id)
+
+    assert current is not None
+    assert current.priority == "P2"
