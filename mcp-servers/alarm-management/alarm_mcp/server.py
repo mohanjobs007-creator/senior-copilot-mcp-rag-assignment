@@ -10,6 +10,14 @@ from alarm_mcp.tools_alarms import (
     get_asset_metadata,
     search_assets,
 )
+from alarm_mcp.tools_analytics import (
+    get_alarm_correlation,
+    get_alarm_flood_analysis,
+    get_alarm_priority_score,
+    get_alarm_summary,
+    get_alarm_trends,
+    get_operator_recommendations,
+)
 
 
 class ServerStatus(BaseModel):
@@ -49,7 +57,12 @@ def create_server() -> FastMCP:
     mcp.add_tool(get_asset_metadata)
     mcp.add_tool(get_alarms)
     mcp.add_tool(get_alarm_details)
-
+    mcp.add_tool(get_alarm_summary)
+    mcp.add_tool(get_alarm_trends)
+    mcp.add_tool(get_alarm_correlation)
+    mcp.add_tool(get_alarm_flood_analysis)
+    mcp.add_tool(get_alarm_priority_score)
+    mcp.add_tool(get_operator_recommendations)
     return mcp
 
 
