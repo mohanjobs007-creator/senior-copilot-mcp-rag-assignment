@@ -54,6 +54,7 @@ class Alarm(Strict):
     site: str
     unit: str
     message: str
+    alarm_type: Literal["process", "safety", "device"] = "process"
 
 
 class Ticket(Strict):

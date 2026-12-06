@@ -6,6 +6,8 @@ from datetime import UTC, datetime, timedelta
 
 from domain.models import Alarm, AlarmState, Asset, Severity
 
+from typing import Literal
+
 DATA_START = datetime(2026, 5, 1, tzinfo=UTC)
 REFERENCE_TIME = datetime(2026, 12, 5, tzinfo=UTC)
 
@@ -63,6 +65,20 @@ def build_seed(seed: int = 42) -> SeedData:
         end = start + timedelta(minutes=duration)
         is_active = active or end > REFERENCE_TIME
         ack = start + timedelta(minutes=rng.randint(1, min(25, duration)))
+        alarm_type: Literal["process", "safety", "device"]
+
+        if name in {"Pump Trip", "Motor Overcurrent"}:
+            alarm_type = "safety"
+
+        elif name in {
+            "High Vibration",
+            "Motor Temperature High",
+            "Bearing Temperature High",
+        }:
+            alarm_type = "device"
+
+        else:
+            alarm_type = "process"
         alarms.append(
             Alarm(
                 alarm_id=f"AL-{len(alarms) + 1:06d}",
@@ -76,6 +92,7 @@ def build_seed(seed: int = 42) -> SeedData:
                 site=asset.site,
                 unit=asset.unit,
                 message=f"{name} on {asset.name}",
+                alarm_type=alarm_type,
             )
         )
 

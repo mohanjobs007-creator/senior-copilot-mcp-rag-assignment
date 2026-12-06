@@ -13,7 +13,9 @@ def create_app(alarm_api_token: str) -> FastAPI:
     app = FastAPI(title="Alarm Management API Simulator")
 
     app.state.alarm_api_token = alarm_api_token
+
     app.state.seed_data = build_seed()
+    app.state.calculations = {}
 
     @app.get("/health")
     def health() -> dict[str, str]:
