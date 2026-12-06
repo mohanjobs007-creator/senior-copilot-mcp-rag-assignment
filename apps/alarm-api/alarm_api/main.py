@@ -8,6 +8,7 @@ from alarm_api.routes_tickets import router as ticket_router
 from alarm_api.seed import build_seed
 from alarm_api.ticket_seed import build_ticket_seed
 from alarm_api.ticket_store import TicketStore
+from alarm_api.middleware import register_trace_middleware
 
 
 def create_app(
@@ -19,6 +20,8 @@ def create_app(
         raise ValueError("ALARM_API_TOKEN must not be empty")
 
     app = FastAPI(title="Alarm Management API Simulator")
+
+    register_trace_middleware(app)
 
     app.state.alarm_api_token = alarm_api_token
     app.state.seed_data = build_seed()
