@@ -11,4 +11,4 @@ htmlcov/
 *.db
 .DS_Store
 data/tickets.db*
-.chroma/
+.chroma/coverage.xml

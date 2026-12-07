@@ -24,3 +24,28 @@ This is a local evaluation implementation using synthetic alarm, ticket and docu
 ## Verification status
 
 Use the actual pytest output, coverage report, CI results, GUI screenshots and video to establish what was exercised. A committed test file is not evidence that it passed. The live ticket-write path, follow-up context, full ranking coverage, degraded scenario and clean-environment setup should be demonstrated or reported accurately if not verified. Do not claim production readiness or successful security remediation.
+
+
+## Manual Acceptance Testing Results
+
+| Scenario | Result |
+|---|---|
+| Combined MCP and RAG investigation | Partial pass |
+| Highest-priority active alarm | Partial pass |
+| Historical ticket enrichment | Partial pass |
+| Conversation context retention | Pass |
+| Incident drafting | Pass after planner improvements |
+| Correlated assets and open tickets | Pass |
+| Failure handling | Partial pass |
+| Human-approved ticket creation | Pass |
+| Existing ticket detection | Pass |
+
+### Remaining limitations
+
+- LLM-driven tool selection may occasionally terminate before collecting sufficient evidence.
+- Complete alarm priority ranking is not consistently verified.
+- Intermittent LLM HTTP 503 errors are handled using bounded exponential retries.
+- Incident drafts with unverifiable identifiers are rejected.
+- Generated approval messages may occasionally be inconsistent with draft validation results.
+- ChromaDB dependency vulnerabilities remain documented in the security assessment.
+- The application is intended for controlled local evaluation, not production deployment.
