@@ -1,0 +1,49 @@
+Name                                                            Stmts   Miss  Cover   Missing
+---------------------------------------------------------------------------------------------
+apps\alarm-api\alarm_api\__init__.py                                0      0   100%
+apps\alarm-api\alarm_api\analytics.py                              53      2    96%   82, 129
+apps\alarm-api\alarm_api\approval.py                                8      0   100%
+apps\alarm-api\alarm_api\auth.py                                    9      0   100%
+apps\alarm-api\alarm_api\calculations.py                           33      2    94%   67, 103
+apps\alarm-api\alarm_api\decision_analytics.py                     64      1    98%   180
+apps\alarm-api\alarm_api\event_analytics.py                        75      2    97%   34, 131
+apps\alarm-api\alarm_api\main.py                                   29      2    93%   20, 48
+apps\alarm-api\alarm_api\middleware.py                             26      0   100%
+apps\alarm-api\alarm_api\routes_alarms.py                         141      4    97%   157, 227, 282-283
+apps\alarm-api\alarm_api\routes_tickets.py                         83     17    80%   53, 71-77, 130, 136, 153, 162, 210-211, 248, 254, 268-281
+apps\alarm-api\alarm_api\schemas.py                                93      1    99%   127
+apps\alarm-api\alarm_api\seed.py                                   60      1    98%   62
+apps\alarm-api\alarm_api\ticket_seed.py                            40      1    98%   56
+apps\alarm-api\alarm_api\ticket_store.py                          100      4    96%   171, 174, 245, 356
+apps\alarm-api\alarm_api\ticket_write_models.py                    25      0   100%
+apps\backend\copilot\__init__.py                                    0      0   100%
+apps\backend\copilot\approval.py                                   90     32    64%   62, 78-151, 175, 216
+apps\backend\copilot\generator.py                                 101     38    62%   73-88, 113-136, 143-154, 196, 274
+apps\backend\copilot\llm.py                                        45     33    27%   24, 32-96, 101-106
+apps\backend\copilot\mcp_client.py                                 87     30    66%   54-76, 146, 166, 194-195, 202, 209, 223-248
+apps\backend\copilot\orchestrator.py                               86     17    80%   35, 38, 60-62, 73-75, 82-83, 133-134, 147-157, 185
+apps\backend\copilot\planner.py                                    32     15    53%   99-137
+apps\backend\copilot\service.py                                    21      8    62%   20-21, 28-54, 60
+config\__init__.py                                                  0      0   100%
+config\settings.py                                                 23      0   100%
+connectors\__init__.py                                              0      0   100%
+connectors\alarm_client.py                                         73     10    86%   116, 145-152, 168, 194, 207, 210, 213
+connectors\errors.py                                                5      0   100%
+domain\__init__.py                                                  0      0   100%
+domain\models.py                                                   92      0   100%
+mcp-servers\alarm-management\alarm_mcp\__init__.py                  0      0   100%
+mcp-servers\alarm-management\alarm_mcp\server.py                   36      2    94%   56, 84
+mcp-servers\alarm-management\alarm_mcp\tools_alarms.py             70     23    67%   64-71, 109-113, 154, 185-192, 231-238
+mcp-servers\alarm-management\alarm_mcp\tools_analytics.py         139     37    73%   81, 109-116, 156, 182-189, 239, 263-270, 340-347, 398-402, 463-470
+mcp-servers\alarm-management\alarm_mcp\tools_ticket_writes.py      22      4    82%   49-53
+mcp-servers\alarm-management\alarm_mcp\tools_tickets.py            50     16    68%   74-81, 144-151, 195-199
+rag\__init__.py                                                     0      0   100%
+rag\ingestion\__init__.py                                           0      0   100%
+rag\ingestion\document_loader.py                                   64      3    95%   27, 87, 121
+rag\ingestion\ingest.py                                            22     15    32%   12-41, 45-46
+rag\retrieval\__init__.py                                           0      0   100%
+rag\retrieval\context.py                                           19      0   100%
+rag\retrieval\retriever.py                                         44      5    89%   36, 42, 57, 60, 71
+rag\tests\test_rag_pipeline.py                                     86     11    87%   196-225
+---------------------------------------------------------------------------------------------
+TOTAL                                                            2046    336    84%
