@@ -1,7 +1,7 @@
 import json
 import re
 from typing import Any, Protocol
-
+import asyncio
 import httpx
 
 from config.settings import LlmSettings
@@ -17,6 +17,30 @@ class LlmProvider(Protocol):
         system_prompt: str,
         user_prompt: str,
     ) -> dict[str, Any]: ...
+
+
+async def post_with_retry(
+    client: httpx.AsyncClient,
+    *args: Any,
+    **kwargs: Any,
+) -> httpx.Response:
+
+    for attempt in range(3):
+        response = await client.post(*args, **kwargs)
+
+        if response.status_code not in (502, 503, 504):
+            return response
+
+        if attempt == 2:
+            return response
+
+        delay = 2**attempt
+
+        print(f"LLM HTTP {response.status_code}. Retrying in {delay}s.")
+
+        await asyncio.sleep(delay)
+
+    raise RuntimeError("Unexpected retry state")
 
 
 class GeminiProvider:

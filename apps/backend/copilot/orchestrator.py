@@ -57,10 +57,20 @@ async def run_investigation(
                             conversation_history=conversation_history,
                         )
 
-                    except (LlmError, ValidationError):
+                    except (LlmError, ValidationError) as exc:
+                        print(f"LLM planning error type: {type(exc).__name__}")
+
+                        if isinstance(exc, LlmError):
+                            print(f"LLM planning error: {exc}")
+                        else:
+                            for error in exc.errors(
+                                include_input=False,
+                                include_context=False,
+                            ):
+                                print(error["loc"], error["type"])
+
                         result.warnings.append("LLM planning failed. Returning available evidence.")
                         break
-
                     result.intent = decision.intent
 
                     # FINISH
