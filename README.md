@@ -262,3 +262,12 @@ Further improvements are described in [known limitations](docs/known-limitations
 ## License
 
 See [LICENSE](LICENSE) for license terms.
+
+
+## Demo Video
+
+[Watch the Incident and Ticket Enrichment Copilot Demo](YOUR_GOOGLE_DRIVE_LINK)
+
+The demonstration covers MCP tool discovery, combined MCP and RAG
+investigation, human-approved ticket creation, failure handling,
+Docker deployment and automated testing.
