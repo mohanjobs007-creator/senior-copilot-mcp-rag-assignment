@@ -4,6 +4,7 @@ Run from the repository root with its virtual environment active.
 No LLM requests or ticket writes are performed.
 """
 
+# ruff: noqa: E501
 import asyncio
 import json
 from pathlib import Path
@@ -105,7 +106,10 @@ TOOLS = {
         {
             "draft": {
                 "short_description": "High vibration on Compressor 301",
-                "description": "Synthetic incident; investigate possible bearing wear using approved procedures.",
+                "description": (
+                    "Synthetic incident; investigate possible bearing wear using "
+                    "approved procedures."
+                ),
                 "priority": "P2",
                 "asset_id": ASSET,
                 "site": "EastRefinery",
@@ -123,7 +127,7 @@ def block(data):
 
 
 def adapt_example(schema, example):
-    """Only send supported top-level parameters; accommodate known name variants."""
+    "Only send supported top-level parameters; accommodate known name variants."
     properties = schema.get("properties", {})
     aliases = {
         "lag_minutes": ("lag_window_minutes", "max_lag_minutes"),
@@ -152,27 +156,80 @@ async def main():
     lines = [
         "# MCP Tool Catalog",
         "",
-        "The Alarm Management MCP server exposes the alarm simulator and mock ticketing system through Streamable HTTP. Input and output schemas below are obtained from live tool discovery. Read-only example responses are captured from the synthetic simulator. No ticket is created by this generator.",
+        (
+            "The Alarm Management MCP server exposes the alarm simulator "
+            "and mock ticketing system through Streamable HTTP. Input and "
+            "output schemas below are obtained from live tool discovery. "
+            "Read-only example responses are captured from the synthetic "
+            "simulator. No ticket is created by this generator."
+        ),
         "",
         "## Start independently",
         "",
-        "With the Alarm API running and the repository virtual environment active, set `ALARM_API_BASE_URL` and `ALARM_API_TOKEN`, then run the following from the repository root:",
+        (
+            "With the Alarm API running and the repository virtual "
+            "environment active, set `ALARM_API_BASE_URL` and "
+            "`ALARM_API_TOKEN`, then run the following from the repository "
+            "root:"
+        ),
         "",
         "```bash",
-        'PYTHONPATH="mcp-servers/alarm-management;apps/alarm-api" python -m alarm_mcp.server',
+        ('PYTHONPATH="mcp-servers/alarm-management;apps/alarm-api" python -m alarm_mcp.server'),
         "```",
         "",
-        "The command above is for Windows Git Bash. On Linux/macOS use `:` instead of `;`. With Docker, use `docker compose up -d alarm-api alarm-mcp`. The local MCP endpoint is `http://localhost:9000/mcp`.",
+        (
+            "The command above is for Windows Git Bash. On Linux/macOS use "
+            "`:` instead of `;`. With Docker, use `docker compose up -d "
+            "alarm-api alarm-mcp`. The local MCP endpoint is "
+            "`http://localhost:9000/mcp`."
+        ),
         "",
         "## Shared tool behaviour",
         "",
-        "- Authentication: the MCP-to-source connector uses the configured bearer token (`ALARM_API_TOKEN`). The local MCP endpoint itself has no independent caller authentication; restrict it to the trusted local demonstration environment. The source token is not part of a tool argument or LLM prompt.",
-        "- Validation: FastMCP typed contracts and the copilot's discovered JSON Schema validation are used; tool and transport errors are mapped to safe failure results. The client expects structured object responses. Invalid identifiers or unavailable sources may return tool errors.",
-        "- Timeouts: the copilot MCP client uses a 30-second read timeout. The source connector uses bounded HTTP timeouts (10 seconds, 3 seconds for connection establishment in the implemented design); confirm against `connectors/alarm_client.py` if changed.",
-        "- Retry: the source connector retries eligible read-only operations on transient connection/timeout and selected 5xx errors, with up to three attempts in the implemented design. Ticket writes are not automatically retried.",
-        "- Tracing: the client supplies a generated trace ID when supported and records tool status, duration and error. The connector forwards trace/client/metadata headers to source requests.",
-        "- Pagination: list tools return page metadata where applicable. Callers must follow pages for exhaustive results; the agent's bounded loop may limit completeness.",
-        "- Writes: `create_ticket` is excluded from the planner's available tools. A separate local human approval workflow submits the reviewed payload and idempotency key. This is not production-grade caller authorization.",
+        (
+            "- Authentication: the MCP-to-source connector uses the "
+            "configured bearer token (`ALARM_API_TOKEN`). The local MCP "
+            "endpoint itself has no independent caller authentication; "
+            "restrict it to the trusted local demonstration environment. "
+            "The source token is not part of a tool argument or LLM prompt."
+        ),
+        (
+            "- Validation: FastMCP typed contracts and the copilot's "
+            "discovered JSON Schema validation are used; tool and transport"
+            " errors are mapped to safe failure results. The client expects"
+            " structured object responses. Invalid identifiers or "
+            "unavailable sources may return tool errors."
+        ),
+        (
+            "- Timeouts: the copilot MCP client uses a 30-second read "
+            "timeout. The source connector uses bounded HTTP timeouts (10 "
+            "seconds, 3 seconds for connection establishment in the "
+            "implemented design); confirm against "
+            "`connectors/alarm_client.py` if changed."
+        ),
+        (
+            "- Retry: the source connector retries eligible read-only "
+            "operations on transient connection/timeout and selected 5xx "
+            "errors, with up to three attempts in the implemented design. "
+            "Ticket writes are not automatically retried."
+        ),
+        (
+            "- Tracing: the client supplies a generated trace ID when "
+            "supported and records tool status, duration and error. The "
+            "connector forwards trace/client/metadata headers to source "
+            "requests."
+        ),
+        (
+            "- Pagination: list tools return page metadata where "
+            "applicable. Callers must follow pages for exhaustive results; "
+            "the agent's bounded loop may limit completeness."
+        ),
+        (
+            "- Writes: `create_ticket` is excluded from the planner's "
+            "available tools. A separate local human approval workflow "
+            "submits the reviewed payload and idempotency key. This is not "
+            "production-grade caller authorization."
+        ),
         "",
     ]
     failures = []
@@ -207,17 +264,38 @@ async def main():
                 "",
                 f"**Source operation:** `{operation}`.",
                 "",
-                f"**Access:** {'Read-only' if name in read_names else 'Restricted; not available to the LLM planner'}. See shared authentication, validation, error and timeout behaviour above.",
+                (
+                    "**Access:** "
+                    + (
+                        "Read-only"
+                        if name in read_names
+                        else "Restricted; not available to the LLM planner"
+                    )
+                    + (
+                        ". See shared authentication, validation, error and timeout "
+                        "behaviour above."
+                    )
+                ),
                 "",
             ]
             if name == "server_status":
                 lines += [
-                    "This is a server-level status tool; source authentication/retry rules apply only if it performs an upstream request.",
+                    (
+                        "This is a server-level status tool; source "
+                        "authentication/retry rules apply only if it performs an "
+                        "upstream request."
+                    ),
                     "",
                 ]
             if name == "create_ticket":
                 lines += [
-                    "An unconfirmed request is blocked. Invalid payloads, unknown asset/alarm IDs, source failure and conflicting idempotency keys may prevent creation. Existing open-ticket checks are performed by the application before submission. A new preview must be reviewed after edits.",
+                    (
+                        "An unconfirmed request is blocked. Invalid payloads, unknown "
+                        "asset/alarm IDs, source failure and conflicting idempotency "
+                        "keys may prevent creation. Existing open-ticket checks are "
+                        "performed by the application before submission. A new preview "
+                        "must be reviewed after edits."
+                    ),
                     "",
                 ]
             lines += ["**Input schema (discovered):**", "", block(schema)]
@@ -226,7 +304,11 @@ async def main():
                 "",
                 block(output)
                 if output is not None
-                else "No outputSchema advertised by the server; see structured response example below and the server's typed return contract.\n",
+                else (
+                    "No outputSchema advertised by the server; see structured "
+                    "response example below and the server's typed return contract."
+                    "\n"
+                ),
             ]
             lines += [
                 "**Example invocation (MCP tool arguments):**",
@@ -252,7 +334,10 @@ async def main():
                             "resolution_notes": None,
                         }
                     ),
-                    "The actual ID, timestamp and status come from the simulator after approved creation; this is not a recorded write result.",
+                    (
+                        "The actual ID, timestamp and status come from the simulator "
+                        "after approved creation; this is not a recorded write result."
+                    ),
                     "",
                 ]
             elif name in read_names and name in TOOLS:
@@ -263,13 +348,16 @@ async def main():
                     failures.append(name)
                     lines += [
                         "**Example invocation failed:** " + str(result.error),
-                        "Review the discovered input schema and rerun with valid arguments before submission.",
+                        (
+                            "Review the discovered input schema and rerun with valid "
+                            "arguments before submission."
+                        ),
                         "",
                     ]
             else:
                 failures.append(name)
                 lines += [
-                    "**Example response:** Not executed; document and verify this tool manually.",
+                    ("**Example response:** Not executed; document and verify this tool manually."),
                     "",
                 ]
         lines += [
@@ -277,7 +365,10 @@ async def main():
             "",
             f"Discovery trace ID: `{client.trace_id}`.",
             "",
-            "All read examples were invoked using the normal schema-aware MCP client. No LLM was called and no write tool was invoked.",
+            (
+                "All read examples were invoked using the normal schema-aware "
+                "MCP client. No LLM was called and no write tool was invoked."
+            ),
             "",
         ]
     path = Path("docs/mcp-tool-catalog.md")

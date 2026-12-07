@@ -1,7 +1,8 @@
+import asyncio
 import json
 import re
 from typing import Any, Protocol
-import asyncio
+
 import httpx
 
 from config.settings import LlmSettings
