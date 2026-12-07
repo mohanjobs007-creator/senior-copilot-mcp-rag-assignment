@@ -1,0 +1,104 @@
+x-app: &app
+  build:
+    context: .
+    dockerfile: Dockerfile
+  image: incident-enrichment-copilot:local
+
+services:
+  alarm-api:
+    <<: *app
+    command:
+      - python
+      - -m
+      - uvicorn
+      - alarm_api.main:create_app_from_env
+      - --factory
+      - --host
+      - 0.0.0.0
+      - --port
+      - "8000"
+    environment:
+      ALARM_API_TOKEN: ${ALARM_API_TOKEN:?Set ALARM_API_TOKEN}
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - ticket-data:/app/data
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/openapi.json', timeout=5)"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+  alarm-mcp:
+    <<: *app
+    command: ["python", "-m", "alarm_mcp.server"]
+    environment:
+      ALARM_API_BASE_URL: http://alarm-api:8000
+      ALARM_API_TOKEN: ${ALARM_API_TOKEN:?Set ALARM_API_TOKEN}
+      MCP_HOST: 0.0.0.0
+      MCP_PORT: "9000"
+    ports:
+      - "127.0.0.1:9000:9000"
+    depends_on:
+      alarm-api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import socket; socket.create_connection(('127.0.0.1', 9000), timeout=5).close()"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+  rag-ingest:
+    <<: *app
+    command: ["python", "-m", "rag.ingestion.ingest"]
+    environment:
+      DOCUMENT_PATH: /app/rag/documents
+      VECTOR_STORE_URL: /app/.chroma
+      EMBEDDING_MODEL: all-MiniLM-L6-v2
+    volumes:
+      - vector-data:/app/.chroma
+      - embedding-cache:/root/.cache/chroma
+    restart: "no"
+
+  frontend:
+    <<: *app
+    command:
+      - python
+      - -m
+      - streamlit
+      - run
+      - apps/frontend/app.py
+      - --server.address=0.0.0.0
+      - --server.port=8501
+    environment:
+      MCP_SERVER_URL: http://alarm-mcp:9000/mcp
+      LLM_PROVIDER: ${LLM_PROVIDER:-gemini}
+      LLM_MODEL: ${LLM_MODEL:?Set LLM_MODEL}
+      LLM_API_KEY: ${LLM_API_KEY:?Set LLM_API_KEY}
+      DOCUMENT_PATH: /app/rag/documents
+      VECTOR_STORE_URL: /app/.chroma
+      EMBEDDING_MODEL: all-MiniLM-L6-v2
+      RETRIEVAL_MIN_SCORE: "0.35"
+    ports:
+      - "127.0.0.1:8501:8501"
+    volumes:
+      - vector-data:/app/.chroma
+      - embedding-cache:/root/.cache/chroma
+    depends_on:
+      alarm-mcp:
+        condition: service_healthy
+      rag-ingest:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8501/_stcore/health', timeout=5)"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+volumes:
+  ticket-data:
+  vector-data:
+  embedding-cache:
