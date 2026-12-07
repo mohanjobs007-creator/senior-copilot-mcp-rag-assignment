@@ -66,8 +66,8 @@ jobs:
             coverage.xml
             htmlcov/
 
-      - name: Dependency security audit
-        run: pip-audit -r requirements.txt
+        - name: Dependency security audit
+        run: python -m pip_audit -r requirements.txt
         continue-on-error: true
 
   docker-build:
