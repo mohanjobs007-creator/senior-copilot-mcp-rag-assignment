@@ -33,3 +33,7 @@ Initial repository setup in progress.
 ## License
 
 MIT License.
+
+## Demo Video
+
+[Watch the Incident and Ticket Enrichment Copilot Demo](https://drive.google.com/file/d/12xxdgzZP4EHPfS6lus45ymPP-2rrTrWX/view?usp=sharing)
